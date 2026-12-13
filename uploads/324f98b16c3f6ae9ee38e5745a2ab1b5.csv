@@ -1,0 +1,25 @@
+movie_id,title,year,genre,runtime_min,imdb_rating,votes,in_theatres
+901,Mumbai Nights,2021,Drama,128,7.4,18420,false
+902,Rocket Boys,2022,Biography,157,8.6,51230,true
+903,Coastal Wind,2019,Romance,112,6.8,9870,false
+904,The Last Monsoon,2020,Drama,139,7.9,26340,false
+905,Chennai Express Lane,2018,Comedy,104,5.2,14230,false
+906,Silent Vale,2023,Thriller,121,8.1,38760,true
+907,Tiger Hills,2017,Adventure,133,,22190,false
+908,Paper Boats,2022,Drama,98,7.1,7450,false
+909,Neon Bazaar,2023,Sci-Fi,145,7.7,29840,true
+910,Grandmother's Kitchen,2016,Comedy,109,6.4,11280,false
+911,The Third Platform,2021,Thriller,117,7.2,15930,false
+912,Desert Song,2019,Musical,126,6.9,6320,false
+913,Binary Love,2023,Romance,101,6.1,8740,true
+914,Hill Station,2015,Drama,142,7.6,20110,false
+915,Signal Lost,2022,Thriller,114,7.8,24370,false
+916,Kite Runner's Son,2020,Drama,136,8.3,41250,false
+917,Laughing Buddha,2018,Comedy,97,5.9,9350,false
+918,The Archivist,2024,Mystery,124,8.0,13020,true
+919,Zero Degree,2017,Sci-Fi,131,6.7,17640,false
+920,Monsoon Wedding Crashers,2021,Comedy,108,5.5,6890,false
+921,Rocket Boys,2022,Biography,157,8.6,51230,true
+922,Blue Hour,2023,Drama,119,7.0,10470,true
+923,City of Glass,2019,Mystery,127,7.3,14880,false
+924,Train to Nowhere,2016,Adventure,138,,12460,false

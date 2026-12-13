@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My downloads - DataShelf</title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+<header id="topbar" class="topbar"></header>
+
+<main class="container">
+    <h1 style="font-size: 28px;">My downloads</h1>
+    <p class="muted">Every download is logged, whether it came from the web page or from a script
+        with your API key.</p>
+
+    <section class="panel">
+        <div id="table"></div>
+        <div class="pager" id="pager"></div>
+    </section>
+</main>
+
+<script src="/assets/js/app.js"></script>
+<script>
+    let page = 1;
+
+    async function load() {
+        const container = document.getElementById('table');
+        try {
+            const data = await api.get('/api/me/downloads?page=' + page + '&size=15');
+            container.innerHTML = data.content.length
+                ? '<div class="table-wrap"><table><thead><tr><th>Dataset</th><th>When</th>'
+                + '<th>Via</th><th></th></tr></thead><tbody>'
+                + data.content.map(download => '<tr>'
+                    + '<td><a href="/dataset.html?id=' + download.datasetId + '">'
+                    + esc(download.datasetTitle) + '</a></td>'
+                    + '<td class="small muted">' + esc(download.downloadedAt) + '</td>'
+                    + '<td class="small">' + (download.viaApiKey ? 'API key' : 'Web') + '</td>'
+                    + '<td><a class="btn ghost small" href="/api/datasets/' + download.datasetId
+                    + '/download">Download again</a></td>'
+                    + '</tr>').join('')
+                + '</tbody></table></div>'
+                : emptyState('You have not downloaded a dataset yet.');
+            pager(document.getElementById('pager'), data.page, data.totalPages, next => {
+                page = next;
+                load();
+            });
+        } catch (e) {
+            container.innerHTML = emptyState(e.message);
+        }
+    }
+
+    (async () => {
+        await boot('/my-downloads.html');
+        if (!requireLogin()) return;
+        load();
+    })();
+</script>
+</body>
+</html>

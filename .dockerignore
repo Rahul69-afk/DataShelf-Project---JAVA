@@ -1,0 +1,13 @@
+.git
+.gitignore
+.vscode
+.idea
+docs
+uploads
+target/classes
+target/test-classes
+target/surefire-reports
+target/generated-sources
+target/generated-test-sources
+*.log
+*.md

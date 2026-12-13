@@ -1,0 +1,25 @@
+loan_id,book_title,member,borrowed_on,due_on,returned,fine_inr
+7001,Clean Code,Asha Rao,2024-05-02,2024-05-16,2024-05-14,0
+7002,Effective Java,Ravi Kumar,2024-05-03,2024-05-17,,20
+7003,Database Systems,Meera Nair,2024-05-04,2024-05-18,2024-05-20,40
+7004,Design Patterns,Karthik Iyer,2024-05-05,2024-05-19,2024-05-17,0
+7005,Head First Java,Divya Menon,2024-05-06,2024-05-20,2024-05-25,100
+7006,The Pragmatic Programmer,Ananya Pillai,2024-05-07,2024-05-21,2024-05-21,0
+7007,Refactoring,Vikram Shah,2024-05-08,2024-05-22,,30
+7008,Learning SQL,Neha Gupta,2024-05-09,2024-05-23,2024-05-22,0
+7009,Spring in Action,Arjun Reddy,2024-05-10,2024-05-24,2024-05-24,0
+7010,Java Concurrency in Practice,Priya Sharma,2024-05-11,2024-05-25,2024-06-02,160
+7011,Introduction to Algorithms,Rahul Verma,2024-05-12,2024-05-26,2024-05-26,0
+7012,Data Science Handbook,Sneha Joshi,2024-05-13,2024-05-27,,10
+7013,Python for Data Analysis,Manoj Patel,2024-05-14,2024-05-28,2024-05-30,40
+7014,Computer Networks,Lakshmi Rao,2024-05-15,2024-05-29,2024-05-27,0
+7015,Operating System Concepts,Tarun Singh,2024-05-16,2024-05-30,,50
+7016,Software Engineering,Ishita Bose,2024-05-17,2024-05-31,2024-06-01,20
+7017,Clean Architecture,Deepak Nair,2024-05-18,2024-06-01,2024-05-31,0
+7018,Deep Learning,Kavya Krishnan,2024-05-19,2024-06-02,,0
+7019,Modern Java in Action,Harish Kumar,2024-05-20,2024-06-03,2024-06-03,0
+7020,SQL Performance Explained,Nikhil Jain,2024-05-21,2024-06-04,2024-06-09,100
+7021,Clean Code,Asha Rao,2024-05-22,2024-06-05,2024-06-04,0
+7022,Microservices Patterns,Shruti Desai,2024-05-23,2024-06-06,2024-06-06,0
+7023,The Art of Computer Programming,Ajay Menon,2024-05-24,2024-06-07,,60
+7024,Algorithms Unlocked,Divya Menon,2024-05-25,2024-06-08,2024-06-08,0

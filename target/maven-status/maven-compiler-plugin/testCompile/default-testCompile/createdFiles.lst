@@ -1,0 +1,5 @@
+com\datashelf\profiler\StatisticsTest.class
+com\datashelf\service\FileStorageServiceTest.class
+com\datashelf\util\RatingsTest.class
+com\datashelf\profiler\DatasetProfilerTest.class
+com\datashelf\profiler\TypeDetectorTest.class

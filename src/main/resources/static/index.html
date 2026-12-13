@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DataShelf - a dataset marketplace with automatic profiling</title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+<header id="topbar" class="topbar"></header>
+
+<main class="container">
+    <section class="hero">
+        <div>
+            <h1>Upload a CSV. Get a profile.</h1>
+            <p>DataShelf reads every column automatically: type, nulls, distinct values,
+                min/max/mean/median, top categories and a histogram. Then it scores the data
+                quality and lets everyone else browse, review and download it.</p>
+            <div class="hero-actions">
+                <a class="btn primary" href="/upload.html">Upload a dataset</a>
+                <a class="btn ghost" href="/browse.html">Browse datasets</a>
+            </div>
+            <div class="hero-stats" id="heroStats"></div>
+        </div>
+        <div class="hero-card">
+            <div class="demo-row"><span class="dot"></span><span class="demo-name">roll_no</span>
+                <span class="demo-type">INTEGER</span><span class="muted">0 nulls</span></div>
+            <div class="demo-row"><span class="dot"></span><span class="demo-name">marks</span>
+                <span class="demo-type">INTEGER</span><span class="muted">3 nulls</span></div>
+            <div class="demo-row"><span class="dot"></span><span class="demo-name">attendance</span>
+                <span class="demo-type">DECIMAL</span><span class="muted">mean 78.4</span></div>
+            <div class="demo-row"><span class="dot"></span><span class="demo-name">grade</span>
+                <span class="demo-type">CATEGORICAL</span><span class="muted">A, B, C</span></div>
+            <div class="demo-row"><span class="dot"></span><span class="demo-name">subject</span>
+                <span class="demo-type">CATEGORICAL</span><span class="muted">top 5 values</span></div>
+            <div class="demo-row" style="border:0"><span class="dot" style="background:#fbbf24"></span>
+                <span class="demo-name">quality</span><span class="demo-type">94 / 100</span></div>
+        </div>
+    </section>
+
+    <section>
+        <div class="section-head">
+            <h2>Trending</h2><a href="/browse.html?sort=downloads" class="small">Most downloaded</a>
+        </div>
+        <div class="grid" id="trending"></div>
+    </section>
+
+    <section>
+        <div class="section-head">
+            <h2>Newest</h2><a href="/browse.html?sort=newest" class="small">See all</a>
+        </div>
+        <div class="grid" id="newest"></div>
+    </section>
+
+    <section>
+        <div class="section-head">
+            <h2>Top rated</h2><a href="/browse.html?sort=rating" class="small">Best reviews</a>
+        </div>
+        <div class="grid" id="toprated"></div>
+    </section>
+</main>
+
+<script src="/assets/js/app.js"></script>
+<script>
+    async function loadSection(id, sort) {
+        const container = document.getElementById(id);
+        try {
+            const data = await api.get('/api/datasets?sort=' + sort + '&size=6');
+            container.innerHTML = data.content.length
+                ? data.content.map(datasetCard).join('')
+                : emptyState('No datasets yet. Upload the first one!');
+        } catch (e) {
+            container.innerHTML = emptyState('Could not load datasets: ' + e.message);
+        }
+    }
+
+    async function loadHeroStats() {
+        try {
+            const [datasets, categories] = await Promise.all([
+                api.get('/api/datasets?size=1'),
+                api.get('/api/categories')
+            ]);
+            document.getElementById('heroStats').innerHTML =
+                '<div class="hero-stat"><strong>' + formatNumber(datasets.total) + '</strong><span>datasets</span></div>'
+                + '<div class="hero-stat"><strong>' + formatNumber(categories.total) + '</strong><span>categories</span></div>'
+                + '<div class="hero-stat"><strong>11</strong><span>profile metrics</span></div>';
+        } catch (e) {
+            document.getElementById('heroStats').innerHTML = '';
+        }
+    }
+
+    (async () => {
+        await boot('/');
+        loadHeroStats();
+        loadSection('trending', 'downloads');
+        loadSection('newest', 'newest');
+        loadSection('toprated', 'rating');
+    })();
+</script>
+</body>
+</html>

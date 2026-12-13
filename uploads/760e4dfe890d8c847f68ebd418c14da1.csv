@@ -1,0 +1,25 @@
+city,date,min_temp_c,max_temp_c,rainfall_mm,condition
+Chennai,2024-06-01,28.4,38.1,0,Sunny
+Chennai,2024-06-02,29.1,39.4,0,Sunny
+Chennai,2024-06-03,27.8,36.9,4.5,Cloudy
+Mumbai,2024-06-01,26.2,32.8,12.4,Rain
+Mumbai,2024-06-02,25.9,31.5,28.7,Heavy rain
+Mumbai,2024-06-03,26.4,33.1,6.2,Rain
+Delhi,2024-06-01,31.5,42.3,0,Hot
+Delhi,2024-06-02,32.1,43.8,0,Hot
+Delhi,2024-06-03,30.8,41.2,0,Sunny
+Bengaluru,2024-06-01,21.4,29.6,3.1,Cloudy
+Bengaluru,2024-06-02,20.9,28.4,8.7,Rain
+Bengaluru,2024-06-03,21.8,30.2,1.2,Cloudy
+Kolkata,2024-06-01,27.2,35.6,,Hazy
+Kolkata,2024-06-02,26.8,34.9,15.3,Thunderstorm
+Kolkata,2024-06-03,27.5,36.1,2.8,Cloudy
+Hyderabad,2024-06-01,26.4,37.2,0,Sunny
+Hyderabad,2024-06-02,27.0,38.6,0,Sunny
+Hyderabad,2024-06-03,25.9,36.4,5.6,Cloudy
+Pune,2024-06-01,22.6,33.4,9.2,Rain
+Pune,2024-06-02,22.1,32.8,11.5,Rain
+Pune,2024-06-03,23.0,34.1,0,Cloudy
+Jaipur,2024-06-01,29.6,41.8,0,Hot
+Jaipur,2024-06-02,30.2,43.1,0,Hot
+Mumbai,2024-06-02,25.9,31.5,28.7,Heavy rain

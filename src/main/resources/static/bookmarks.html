@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Favourites - DataShelf</title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+<header id="topbar" class="topbar"></header>
+
+<main class="container">
+    <div class="section-head">
+        <h1 style="font-size: 28px;">Favourites</h1>
+        <span class="muted small" id="count"></span>
+    </div>
+    <div class="grid" id="results"></div>
+</main>
+
+<script src="/assets/js/app.js"></script>
+<script>
+    async function load() {
+        const container = document.getElementById('results');
+        try {
+            const data = await api.get('/api/bookmarks');
+            document.getElementById('count').textContent = data.total + ' saved';
+            container.innerHTML = data.content.length
+                ? data.content.map(datasetCard).join('')
+                : emptyState('No favourites yet. Open a dataset and press "Save".');
+        } catch (e) {
+            container.innerHTML = emptyState(e.message);
+        }
+    }
+
+    (async () => {
+        await boot('/bookmarks.html');
+        if (!requireLogin()) return;
+        load();
+    })();
+</script>
+</body>
+</html>

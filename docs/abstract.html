@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DataShelf - Project Abstract</title>
+<style>
+  @page { size: A4; margin: 17mm 17mm 16mm 17mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Cambria, Georgia, "Times New Roman", serif;
+    font-size: 10.9pt;
+    line-height: 1.44;
+    color: #1c1c1c;
+    margin: 0;
+  }
+  header { text-align: center; border-bottom: 1.5pt solid #1f4e79; padding-bottom: 10pt; margin-bottom: 14pt; }
+  .kicker { font-family: Calibri, Arial, sans-serif; font-size: 8.7pt; letter-spacing: 1.2pt; text-transform: uppercase; color: #1f4e79; }
+  h1 { font-size: 18pt; margin: 6pt 0 4pt; line-height: 1.25; }
+  .subtitle { font-size: 11pt; font-style: italic; color: #444; margin: 0 0 6pt; }
+  .meta { font-family: Calibri, Arial, sans-serif; font-size: 9.3pt; color: #555; }
+  h2 {
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 11pt; text-transform: uppercase; letter-spacing: 0.5pt;
+    color: #1f4e79; margin: 14pt 0 5pt; padding-bottom: 2pt;
+    border-bottom: 0.6pt solid #c9d6e3;
+  }
+  body { overflow-wrap: break-word; }
+  p { margin: 0 0 7pt; text-align: justify; orphans: 2; widows: 2; }
+  h2, h1 { break-after: avoid; page-break-after: avoid; }
+  table, tr, li { break-inside: avoid; page-break-inside: avoid; }
+  .lead { font-size: 11.6pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3.5pt; text-align: justify; }
+  table { width: 100%; border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 9.5pt; margin: 6pt 0 9pt; }
+  th { background: #eef3f8; color: #1f4e79; text-align: left; }
+  th, td { border: 0.6pt solid #c9d6e3; padding: 4pt 6pt; vertical-align: top; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.7pt; background: #f4f5f7; padding: 0 2pt; border-radius: 2pt; }
+  .formula { font-family: Consolas, "Courier New", monospace; font-size: 10pt; background: #f7f9fb; border-left: 2.5pt solid #1f4e79; padding: 7pt 10pt; margin: 6pt 0 9pt; }
+  .keywords { margin-top: 12pt; padding-top: 8pt; border-top: 0.6pt solid #c9d6e3; font-size: 10pt; }
+  .keywords strong { color: #1f4e79; }
+  footer { position: fixed; bottom: -12mm; left: 0; right: 0; text-align: center; font-family: Calibri, Arial, sans-serif; font-size: 8pt; color: #888; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">MCA Mini Project &middot; Java &amp; Enterprise Web Technologies</div>
+  <h1>DataShelf: A Dataset Marketplace with Automatic CSV Profiling</h1>
+  <p class="subtitle">A REST-first web platform that measures the quality of every uploaded dataset before anyone uses it</p>
+  <div class="meta">Java 17 &middot; Spring Boot 3.5 &middot; Plain JDBC &middot; MySQL 8 &middot; HTML / CSS / Vanilla JavaScript</div>
+</header>
+
+<h2>Abstract</h2>
+<p class="lead">
+  Open data is usually shared as flat CSV files, and a CSV file looks the same whether it is clean or
+  broken. A user who downloads a dataset cannot see the percentage of missing cells, the type of each
+  column, or the number of duplicate rows until the file is already loaded into a spreadsheet or a
+  notebook. DataShelf treats this as the central problem and solves it at upload time. A member uploads
+  a CSV file, and the server parses it, detects the type of every column, computes statistics and a
+  histogram for each column, and gives the whole dataset a quality score from 0 to 100 with a written
+  explanation. The result is stored in MySQL as one row per column, so the catalogue can display a rich
+  profile without reprocessing the file. Other members then browse, search, filter, sort, preview,
+  compare, review, bookmark and download the dataset through a web interface and through the same JSON
+  REST web services. The system is built for an enterprise web technologies course and deliberately
+  avoids an object-relational mapper: every query is hand-written JDBC inside a DAO layer, and every
+  multi-table write runs inside one transaction. The final build implements eleven database tables,
+  eight REST controllers, twenty-four seeded datasets with real profiles, admin moderation, a
+  downloadable catalogue API guarded by personal API keys and a rate limiter, and thirty JUnit tests
+  that pass without a database. All endpoints were exercised against MySQL 8.0.46 with a command-line
+  client, including the error paths for empty files, binary uploads, oversized files, duplicate reviews
+  and rate-limit overflow.
+</p>
+
+<h2>1. Introduction and Motivation</h2>
+<p>
+  Students, researchers and small teams publish data as CSV because the format is simple and universal.
+  The simplicity is also the weakness. A CSV file carries no schema, no types and no quality
+  information. Two files with the same name can hold very different content, and the person who reuses
+  a dataset often discovers the problems too late - after writing analysis code that fails on a blank
+  cell, a mixed date format, or a column that is text in half of the rows. Existing dataset portals, in
+  the style of general-purpose data catalogues, usually offer upload, search and download, but they ask
+  the uploader to describe the data by hand and they do not measure it. The motivation for DataShelf is
+  to move this measurement into the server, make it automatic and make it visible before download.
+</p>
+
+<h2>2. Problem Statement</h2>
+<p>
+  The project addresses five connected problems:
+</p>
+<ol>
+  <li><strong>No machine-checked description.</strong> Column types, null counts, ranges and
+  distributions are described by people, not computed from the bytes.</li>
+  <li><strong>No quality signal.</strong> A downloader has no single indicator that separates a clean
+  file from a file with missing cells and duplicate rows.</li>
+  <li><strong>Weak discovery.</strong> Keyword search alone cannot answer questions such as "show me
+  Education datasets with a quality score above 80 and at least 10 downloads".</li>
+  <li><strong>No programmatic access.</strong> A data catalogue that only serves a browser cannot be
+  used from a Python notebook or an automated pipeline.</li>
+  <li><strong>No governance.</strong> Without roles, moderation and audit records, an open upload
+  feature becomes a storage for spam and unreviewed content.</li>
+</ol>
+
+<h2>3. Objectives</h2>
+<ul>
+  <li>Accept a CSV upload over multipart HTTP and validate it strictly: UTF-8, a unique header, a
+  consistent column count in every row, at least one data row, a maximum size of 10 MB.</li>
+  <li>Profile the file on the server: detect column types, count nulls and distinct values, compute
+  min/max/mean/median/standard deviation, build a ten-bin histogram, and rank the top five values of
+  categorical columns.</li>
+  <li>Produce a reproducible quality score with a human-readable explanation, and store it with the
+  dataset.</li>
+  <li>Expose the catalogue through a web user interface and through JSON REST endpoints, including
+  filtering, sorting, pagination, autocomplete, preview and schema comparison.</li>
+  <li>Support the social layer of a data catalogue: ratings and written reviews, bookmarks and
+  download history.</li>
+  <li>Add role-based governance: member and admin roles, an approval queue, rejection reasons,
+  category management and platform analytics.</li>
+  <li>Offer a personal API key and a per-key rate limit so scripts can use the same catalogue as the
+  browser.</li>
+  <li>Keep the data layer explicit: plain JDBC, prepared statements, transactions, batch inserts and
+  SQL aggregates, with no ORM.</li>
+</ul>
+
+<h2>4. System Design and Methodology</h2>
+<p>
+  DataShelf follows a classic three-tier design. The presentation tier is a set of static HTML pages
+  with one shared stylesheet and one shared JavaScript file; the pages call the server with
+  <code>fetch()</code> and draw charts with Chart.js. The application tier is a Spring Boot 3.5
+  application in which controllers validate input and shape responses, services hold the business
+  rules, and DAO classes hold every SQL statement. The data tier is a MySQL 8 database with eleven
+  tables: <code>users</code>, <code>api_keys</code>, <code>categories</code>, <code>tags</code>,
+  <code>datasets</code>, <code>dataset_files</code>, <code>dataset_columns</code>,
+  <code>dataset_tags</code>, <code>reviews</code>, <code>bookmarks</code> and
+  <code>downloads</code>. HikariCP provides the connection pool, and one small helper class hands out
+  connections and runs transactions with explicit commit and rollback.
+</p>
+<p>
+  The profiler is the heart of the project and works in four stages. First, Apache Commons CSV parses
+  the stream in strict mode, so quoted commas and embedded newlines are handled correctly while a NUL
+  byte, a duplicated header, an empty body or an inconsistent row is rejected. Second, each column gets
+  a type: BOOLEAN, INTEGER, DECIMAL, DATE, CATEGORICAL or TEXT. A structured type is accepted only when
+  at least eighty percent of the non-empty values match it, and that ratio is stored as the column's
+  type confidence. Unstructured columns become CATEGORICAL when the number of distinct values is small
+  and low relative to the row count, and TEXT otherwise. Third, the profiler computes the statistics
+  that belong to the detected type, using the sample standard deviation with n-1 in the denominator
+  and ten equal-width histogram bins. Fourth, the dataset receives its quality score:
+</p>
+<div class="formula">
+  quality = round( 40 &times; completeness + 25 &times; (1 &minus; duplicate row ratio) + 35 &times; type consistency )
+</div>
+<p>
+  Completeness is the share of non-empty cells, and type consistency is the row-weighted share of
+  values that match their column type. The three parts are written into an explanation string such as
+  "Completeness 98.2% -> 39.3/40; duplicate rows 0 of 24 (0.0%) -> 25.0/25; type consistency 99.4% ->
+  34.8/35", which is shown next to the score in the interface.
+</p>
+<p>
+  An upload is a single transaction. The dataset row, the stored-file row, all column-profile rows
+  (written with <code>addBatch()</code> and <code>executeBatch()</code>, one network round trip per
+  file) and the tag links are committed together. If any step fails, the transaction rolls back and the
+  copied file on disk is deleted. Files on disk never keep their original name: each one is stored as
+  thirty-two random hexadecimal characters plus <code>.csv</code>, with the original name kept as
+  display metadata and a SHA-256 checksum kept in the database. Stored paths are normalised and checked
+  against the upload directory before every read.
+</p>
+<p>
+  Security and correctness follow the same explicit style. Passwords are hashed with BCrypt, and the
+  hash never leaves the DAO layer because the JSON views are built by hand. Sessions use an
+  <code>HttpOnly</code> cookie whose identifier is rotated on login, and the role is always read from
+  the database rather than from the cookie. Every SQL value is a bound parameter, and the
+  <code>ORDER BY</code> clause comes from a fixed allow-list. A database unique key on
+  <code>(user_id, dataset_id)</code> makes a second review impossible even under a double submit, and
+  the average rating is recomputed inside the same transaction that writes the review.
+</p>
+
+<h2>5. Implementation Summary</h2>
+<table>
+  <tr><th style="width:26%">Area</th><th>What the final build contains</th></tr>
+  <tr><td>Accounts and roles</td><td>Register, login by username or email, logout; BCrypt hashes; MEMBER and ADMIN roles.</td></tr>
+  <tr><td>Upload and profiling</td><td>Multipart upload with extension, encoding and structure checks; type detection, null and distinct counts, numeric statistics, top values, ten-bin histogram, quality score and explanation.</td></tr>
+  <tr><td>Discovery</td><td>Keyword search over title and description, category, tag, rating, size and quality filters, four sort orders, pagination and autocomplete.</td></tr>
+  <tr><td>Dataset pages</td><td>Quality ring, per-column profile table with mini histograms, first-N-rows preview, reviews, bookmarks, checksum on download.</td></tr>
+  <tr><td>Comparison</td><td>Schema comparison of two datasets: shared columns, type mismatches, columns present in only one file, similarity percentage.</td></tr>
+  <tr><td>Governance</td><td>Approval queue, approve and reject with a reason, category and tag management, removal of abusive reviews.</td></tr>
+  <tr><td>Analytics</td><td>Uploads per ISO week, downloads per category, top ten datasets, average quality per category, contributor table - all aggregated in SQL.</td></tr>
+  <tr><td>Automation API</td><td>One personal API key per member, <code>X-API-Key</code> authentication, sixty requests per minute per key with a sliding window and a <code>429</code> response carrying <code>Retry-After</code>.</td></tr>
+  <tr><td>Tests</td><td>Thirty JUnit 5 tests covering type detection, statistics, profiling, rating recalculation and file-name safety; they run without a database.</td></tr>
+</table>
+
+<h2>6. Results and Observations</h2>
+<p>
+  The completed system runs as a single Spring Boot jar against MySQL 8, creates its own schema on the
+  first start, and seeds five users, eight categories, eighteen tags and twenty-four datasets. The
+  seeded datasets are profiled by the real profiling engine at start-up, not by hand, so the demo
+  catalogue and the upload path always agree. The thirty unit tests pass. Every endpoint was checked
+  with a command-line HTTP client: login, logout and registration; upload, preview, profile and
+  download; duplicate, updated and deleted reviews with recomputed averages; bookmarks; admin approval
+  and rejection; category creation and deletion; the analytics series; API-key access and the rate
+  limit, which allowed fifty-six requests and rejected the rest with <code>Retry-After</code>. Error
+  handling was confirmed for the important edge cases: an empty CSV and an inconsistent row return
+  <code>400</code>, a binary file renamed to <code>.csv</code> returns <code>415</code>, an eleven
+  megabyte file returns <code>413</code>, a second review returns <code>409</code>, a missing API key
+  returns <code>401</code>, a member on an admin endpoint returns <code>403</code>, a wrong HTTP method
+  returns <code>405</code>, and an unknown path returns <code>404</code>. A path-traversal upload name
+  is reduced to its last segment and stored under a random name. The database was inspected after the
+  run: twenty-six datasets, one hundred seventy-eight column-profile rows, an existing FULLTEXT index,
+  no duplicate review pairs, and a working <code>CHECK</code> constraint on the rating range. These
+  results show that an automatic profile can be produced at upload time without an ORM and without a
+  background job, and that the same data serves both a browser interface and a script.
+</p>
+
+<h2>7. Conclusion and Future Scope</h2>
+<p>
+  DataShelf demonstrates that a small team can build a useful data catalogue with a conventional Java
+  web stack. The automatic profiler turns an opaque CSV file into a described, scored, searchable
+  asset, and the explicit JDBC layer keeps every query visible and auditable, which suits both the
+  course requirement and real maintenance. The project also shows how a single service layer can feed
+  a browser and a JSON API without duplicated logic.
+</p>
+<p>
+  Several extensions are natural. Profiling could move to a background worker for files larger than
+  the current 10 MB limit, with a progress state on the dataset page. Column-level statistics could
+  grow into cross-dataset checks, such as detecting that two datasets share a key column. The upload
+  format could extend from CSV to JSON, Excel and Parquet, and the database layer could gain a
+  PostgreSQL profile next to MySQL. Longer term, duplicate detection by checksum and near-duplicate
+  detection by column signatures would improve catalogue quality, and container packaging with a
+  reverse proxy would make the platform ready for a shared server.
+</p>
+
+<div class="keywords">
+  <strong>Keywords:</strong> data catalogue, CSV profiling, data quality, Spring Boot, REST web
+  services, plain JDBC, MySQL, dashboard analytics, API keys, mini project.
+</div>
+
+</body>
+</html>
