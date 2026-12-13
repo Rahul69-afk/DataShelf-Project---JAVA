@@ -74,13 +74,22 @@ java -jar target/datashelf-1.0.0.jar
 
 ### Option B - Docker (uses the Dockerfile)
 
+The Dockerfile builds the jar itself in a first stage, so step 4 is not needed for
+this option. You do not need Maven or Java on your PC.
+
 ```bash
 docker build -t datashelf .
 docker run -p 8080:8080 --env-file .env datashelf
 ```
 
 Put the variables from step 2 in a local `.env` file for this command.
-Do not commit that file.
+Do not commit that file. Do not put `PORT` in that file on your PC unless you
+want another port: the image does not fix a port, the host gives it.
+
+On Render: choose **Docker** as the environment, leave the Dockerfile path as
+`./Dockerfile`, and set `DB_URL`, `DB_USER`, `DB_PASS` and `DATASHELF_UPLOAD_DIR`
+as environment variables. Do not set `PORT`: Render sets it and the app reads it.
+Add a disk at `/app/uploads` so uploaded files survive a restart.
 
 ## 6. What happens on the first start
 

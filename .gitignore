@@ -1,0 +1,12 @@
+# Build output
+target/
+
+# Uploaded and seeded CSV files (created at runtime)
+uploads/
+
+# IDE folders
+.idea/
+.vscode/
+
+# Logs
+*.log

@@ -24,7 +24,7 @@ public final class SqlScripts {
     private SqlScripts() {
     }
 
-    /** Runs a script from the working folder first, then from the classpath. */
+    /** Runs a script from the classpath first (it is in the jar), then from the working folder. */
     public static void run(Db db, String name) {
         String script = read(name);
         List<String> statements = split(script);
@@ -58,17 +58,25 @@ public final class SqlScripts {
     }
 
     private static String read(String name) {
+        // 1. the copy packaged in the jar (src/main/resources) - used on any host
+        ClassPathResource resource = new ClassPathResource(name);
+        if (resource.exists()) {
+            try (InputStream in = resource.getInputStream()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new IllegalStateException("Cannot read SQL script " + name, e);
+            }
+        }
+        // 2. the copy in the working folder (handy for local runs and edits)
         Path inProject = Path.of(name);
         try {
             if (Files.isReadable(inProject)) {
                 return Files.readString(inProject, StandardCharsets.UTF_8);
             }
-            ClassPathResource resource = new ClassPathResource(name);
-            try (InputStream in = resource.getInputStream()) {
-                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            }
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read SQL script " + name, e);
         }
+        throw new IllegalStateException("Cannot read SQL script " + name
+                + ": not on the classpath and not in the working folder");
     }
 }
