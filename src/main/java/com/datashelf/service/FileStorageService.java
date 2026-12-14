@@ -62,9 +62,17 @@ public class FileStorageService {
         }
     }
 
-    /** Resolves a stored relative path and refuses anything outside the uploads folder. */
+    /**
+     * Maps a stored path such as {@code uploads/abc.csv} to the configured upload folder.
+     * Only the last segment is used, so a stored path can never point outside that folder.
+     * This keeps the app correct when {@code DATASHELF_UPLOAD_DIR} is not the local folder.
+     */
     public Path resolve(String relativePath) {
-        Path resolved = Path.of(relativePath).toAbsolutePath().normalize();
+        Path fileName = Path.of(relativePath).getFileName();
+        if (fileName == null) {
+            throw new ForbiddenException("That file location is not allowed.");
+        }
+        Path resolved = settings.uploadDir().resolve(fileName).toAbsolutePath().normalize();
         if (!resolved.startsWith(settings.uploadDir())) {
             throw new ForbiddenException("That file location is not allowed.");
         }

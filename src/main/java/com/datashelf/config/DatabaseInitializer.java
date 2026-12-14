@@ -48,5 +48,8 @@ public class DatabaseInitializer implements ApplicationRunner {
         } else {
             log.info("Database already has {} users; skipping sample data.", users);
         }
+
+        // A free host can delete the upload folder between restarts. Put the demo files back.
+        sampleDataLoader.repairMissingFiles();
     }
 }
